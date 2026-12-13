@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050712" />
+  <meta name="description" content="ZW Neon Arcade — Instant HTML5 Cyber Arcade inside Telegram. Play 4 high-speed neon games, claim daily chests, climb the global leaderboard, and invite friends." />
+  <title>ZW Neon Arcade — Telegram Mini App</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300f5ff'/%3E%3Cstop offset='1' stop-color='%23ff2a85'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070b1d'/%3E%3Cpath d='M16 20h32L24 44h24' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Official Telegram Mini App WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Official Adsgram Rewarded & Interstitial SDK (TON USDT Monetization) -->
+  <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Background Mesh & Particle Celebration Canvas -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-grid"></div>
+  </div>
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main Mobile-First App Shell -->
+  <div id="app-shell" class="app-shell">
+    <!-- Sticky Top Status Bar -->
+    <header class="top-bar">
+      <div class="user-pill">
+        <div id="user-avatar" class="user-avatar" aria-hidden="true">P</div>
+        <div class="user-meta">
+          <div class="user-name-row">
+            <span id="user-name" class="user-name">Pilot</span>
+            <span id="env-badge" class="env-badge">WEB</span>
+          </div>
+          <div id="user-rank-mini" class="user-sub">Rank #12 · Rookie</div>
+        </div>
+      </div>
+
+      <div class="top-stats">
+        <button id="btn-top-streak" class="stat-pill streak-pill" type="button" aria-label="Daily Check-in Streak">
+          <span class="pill-ico">🔥</span>
+          <span id="hdr-streak" class="pill-val">0d</span>
+        </button>
+        <button id="btn-top-coins" class="stat-pill coin-pill" type="button" aria-label="Neon Coins Balance">
+          <span class="coin-dot" aria-hidden="true">◆</span>
+          <span id="hdr-coins" class="pill-val">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Referral Welcome Banner (Hidden unless opened via ?startapp=ref_...) -->
+    <div id="ref-welcome-banner" class="ref-banner hidden" role="status">
+      <span class="ref-banner-icon">🎁</span>
+      <span id="ref-welcome-text">Invited by Pilot — +250 Welcome Coins!</span>
+    </div>
+
+    <!-- Scrollable Tab Viewport -->
+    <main id="main-content" class="main-content">
+
+      <!-- ==================== TAB 1: ARCADE HOME ==================== -->
+      <section id="tab-arcade" class="tab-panel active" aria-label="Arcade Hub">
+        <!-- Hero Rewarded Ad & Daily Chest Card -->
+        <div class="hero-card">
+          <div class="hero-top-row">
+            <span class="kicker-tag">
+              <span class="pulse-dot"></span>
+              ADSGRAM REWARD VAULT
+            </span>
+            <span id="ads-mode-badge" class="mode-pill">TEST MODE</span>
+          </div>
+          <div class="hero-body">
+            <div class="hero-copy">
+              <h1 class="hero-title">Daily Neon Chest</h1>
+              <p class="hero-desc">Watch a quick ad to claim <strong>+500 Neon Coins</strong> &amp; unlock your Daily Chest bonus.</p>
+            </div>
+            <div class="hero-chest-art" aria-hidden="true">
+              <svg viewBox="0 0 80 80" width="68" height="68">
+                <defs>
+                  <linearGradient id="chestGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#00f5ff"/>
+                    <stop offset="50%" stop-color="#a855f7"/>
+                    <stop offset="100%" stop-color="#ff2a85"/>
+                  </linearGradient>
+                  <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffe566"/>
+                    <stop offset="100%" stop-color="#ff8c00"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="40" cy="42" r="32" fill="url(#chestGrad)" opacity="0.18"/>
+                <rect x="14" y="34" width="52" height="32" rx="7" fill="#131a38" stroke="url(#chestGrad)" stroke-width="2.5"/>
+                <path d="M12 35 C12 22, 68 22, 68 35 Z" fill="#1b244e" stroke="url(#chestGrad)" stroke-width="2.5"/>
+                <rect x="14" y="33" width="52" height="6" fill="url(#goldGrad)" opacity="0.9"/>
+                <rect x="34" y="30" width="12" height="14" rx="3" fill="url(#goldGrad)"/>
+                <circle cx="40" cy="37" r="2.2" fill="#090d1f"/>
+                <path d="M40 10 L42 16 L48 18 L42 20 L40 26 L38 20 L32 18 L38 16 Z" fill="#ffe566"/>
+              </svg>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button id="btn-hero-watch-ad" class="btn-primary btn-glow" type="button">
+              <span class="btn-ico">▶</span>
+              <span id="hero-ad-btn-label">Watch Ad → +500 Coins</span>
+            </button>
+            <div class="hero-submeta">
+              <span id="hero-ads-remaining">5 / 5 claims left today</span>
+              <span class="dot-sep">·</span>
+              <span id="hero-chest-status">Daily Chest Ready</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Live Neon Arcade Games Section -->
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">ZW Neon Arcade</h2>
+            <p class="section-sub">Tap to play instantly · Earn coins every minute</p>
+          </div>
+          <span class="live-counter">4 GAMES</span>
+        </div>
+
+        <div id="games-grid" class="games-grid" aria-label="Arcade Games"></div>
+
+        <!-- Compact 7-Day Daily Check-In Strip -->
+        <div class="card streak-card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Daily Check-In Streak</h3>
+              <p id="streak-subtitle" class="card-sub">Log in 7 days in a row for the +2,500 Mega Chest</p>
+            </div>
+            <span id="streak-badge" class="streak-count-badge">DAY 1</span>
+          </div>
+          <div id="home-streak-strip" class="streak-strip"></div>
+          <button id="btn-home-checkin" class="btn-secondary btn-full" type="button">
+            Claim Day 1 Reward (+150 Coins)
+          </button>
+        </div>
+
+        <!-- Quick Legal / Directory Footer (Required for tapps.center / ton.app approval) -->
+        <footer class="hub-footer">
+          <a href="./terms.html" target="_blank" rel="noopener">Terms</a>
+          <span>·</span>
+          <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a>
+          <span>·</span>
+          <span>Powered by TON &amp; Adsgram</span>
+        </footer>
+      </section>
+
+      <!-- ==================== TAB 2: REWARDS & CHESTS ==================== -->
+      <section id="tab-rewards" class="tab-panel" aria-label="Daily Rewards and Ads">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Earn Neon Coins</h2>
+            <p class="section-sub">Daily streak, rewarded ads &amp; arcade quests</p>
+          </div>
+        </div>
+
+        <!-- Adsgram Rewarded Video + Daily Chest -->
+        <div class="card reward-featured-card">
+          <div class="reward-row">
+            <div class="reward-icon-box cyan">▶</div>
+            <div class="reward-info">
+              <div class="reward-name">Watch Short Ad (+500 Coins)</div>
+              <div id="rewards-ads-sub" class="reward-desc">Powered by Adsgram · 5 claims left today</div>
+            </div>
+            <button id="btn-rewards-watch-ad" class="btn-mini primary" type="button">CLAIM</button>
+          </div>
+          <div class="divider"></div>
+          <div class="reward-row">
+            <div class="reward-icon-box gold">🎁</div>
+            <div class="reward-info">
+              <div class="reward-name">Daily Mystery Chest</div>
+              <div id="rewards-chest-sub" class="reward-desc">Watch 1 ad to unlock +500 to +1,500 random bonus</div>
+            </div>
+            <button id="btn-rewards-chest" class="btn-mini gold" type="button">OPEN</button>
+          </div>
+        </div>
+
+        <!-- Full 7-Day Streak Grid -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">7-Day Login Rewards</h3>
+              <p class="card-sub">Keep your streak alive for escalating payouts</p>
+            </div>
+            <span id="rewards-streak-pill" class="streak-count-badge">0 / 7</span>
+          </div>
+          <div id="full-streak-grid" class="streak-grid-7"></div>
+          <button id="btn-rewards-checkin" class="btn-primary btn-full" type="button">
+            Check In Today
+          </button>
+        </div>
+
+        <!-- Arcade Missions -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Arcade Quests</h3>
+              <p class="card-sub">Complete quick tasks for instant bonus coins</p>
+            </div>
+          </div>
+          <div id="missions-list" class="missions-list"></div>
+        </div>
+
+        <!-- Telegram Stars VIP Boost Preview -->
+        <div class="card stars-card">
+          <div class="stars-head">
+            <div class="stars-badge">⭐ TELEGRAM STARS</div>
+            <span class="stars-price">50 ⭐</span>
+          </div>
+          <h3 class="card-title">Neon Overdrive VIP (7 Days)</h3>
+          <p class="card-sub">2x Arcade Coin drops, Gold Leaderboard crown &amp; instant Daily Chest unlock.</p>
+          <button id="btn-stars-vip" class="btn-stars btn-full" type="button">
+            Unlock with 50 Telegram Stars
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: NEON LEADERBOARD ==================== -->
+      <section id="tab-rank" class="tab-panel" aria-label="Leaderboard">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Neon Leaderboard</h2>
+            <p class="section-sub">Play games &amp; claim rewards to climb the ranks</p>
+          </div>
+        </div>
+
+        <!-- Segmented Scope Switcher -->
+        <div class="segmented" role="tablist" aria-label="Leaderboard Scope">
+          <button class="seg-btn active" data-scope="global" type="button" role="tab" aria-selected="true">Global</button>
+          <button class="seg-btn" data-scope="weekly" type="button" role="tab" aria-selected="false">Weekly</button>
+          <button class="seg-btn" data-scope="squad" type="button" role="tab" aria-selected="false">My Squad</button>
+        </div>
+
+        <!-- Top 3 Podium -->
+        <div id="lb-podium" class="podium-row"></div>
+
+        <!-- Your Live Rank Banner -->
+        <div id="lb-me-card" class="me-rank-card"></div>
+
+        <!-- Ranked List -->
+        <div id="lb-list" class="lb-list"></div>
+      </section>
+
+      <!-- ==================== TAB 4: VIRAL INVITE & REFERRAL ==================== -->
+      <section id="tab-invite" class="tab-panel" aria-label="Invite Friends">
+        <div class="invite-hero">
+          <div class="invite-glow-icon" aria-hidden="true">🚀</div>
+          <h2 class="invite-title">Invite Friends,<br/>Stack Neon Coins</h2>
+          <p class="invite-desc">
+            Get <strong>+1,000 Neon Coins</strong> for every friend who launches ZW Neon Arcade via your Telegram link — plus they get <strong>+250 Welcome Coins</strong>!
+          </p>
+
+          <div class="invite-stats-row">
+            <div class="inv-stat">
+              <span id="inv-count" class="inv-stat-val">0</span>
+              <span class="inv-stat-lbl">FRIENDS INVITED</span>
+            </div>
+            <div class="inv-stat-div"></div>
+            <div class="inv-stat">
+              <span id="inv-earned" class="inv-stat-val">0</span>
+              <span class="inv-stat-lbl">COINS EARNED</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personal Referral Link Card -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Your Personal Invite Link</h3>
+              <p class="card-sub">Works directly inside Telegram (instant deep link)</p>
+            </div>
+          </div>
+
+          <div class="link-box">
+            <code id="ref-link-display" class="ref-link-code">https://t.me/ZWNeonArcadeBot?startapp=ref_pilot</code>
+            <button id="btn-copy-ref" class="btn-copy" type="button">COPY</button>
+          </div>
+
+          <button id="btn-share-tg" class="btn-primary btn-glow btn-full" type="button">
+            <span>✈</span>
+            <span>Share on Telegram</span>
+          </button>
+        </div>
+
+        <!-- Invite Milestones -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Squad Milestones</h3>
+              <p class="card-sub">Unlock mega bonuses as your squad grows</p>
+            </div>
+          </div>
+          <div id="invite-milestones" class="milestones-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Tab Bar -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button class="nav-btn active" data-tab="arcade" type="button" aria-current="page">
+        <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 12h4m-2-2v4m7-3h.01M18 13h.01M6.5 6h11A4.5 4.5 0 0 1 22 10.5v2.2a5.3 5.3 0 0 1-5.3 5.3c-1.4 0-2.6-.6-3.5-1.5l-.4-.5a1.1 1.1 0 0 0-1.6 0l-.4.5A4.8 4.8 0 0 1 7.3 18 5.3 5.3 0 0 1 2 12.7v-2.2A4.5 4.5 0 0 1 6.5 6Z"/></svg>
+        <span>Arcade</span>
+      </button>
+      <button class="nav-btn" data-tab="rewards" type="button">
+        <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8m16 0H4m16 0V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v4m8-6v16m0-16H8.5a2.5 2.5 0 1 1 0-5C11 1 12 6 12 6Zm0 0h3.5a2.5 2.5 0 1 0 0-5C13 1 12 6 12 6Z"/></svg>
+        <span>Rewards</span>
+        <span id="nav-rewards-dot" class="nav-dot"></span>
+      </button>
+      <button class="nav-btn" data-tab="rank" type="button">
+        <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9H4a2 2 0 0 1-2-2V6h5m10 6h3a2 2 0 0 0 2-2V6h-5M7 4h10v7a5 5 0 0 1-10 0V4Z"/></svg>
+        <span>Rank</span>
+      </button>
+      <button class="nav-btn" data-tab="invite" type="button">
+        <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm10 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Invite</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== SEAMLESS EMBEDDED GAME LAUNCHER ==================== -->
+  <div id="game-modal" class="game-modal hidden" role="dialog" aria-modal="true" aria-label="Game Player">
+    <div class="game-topbar">
+      <button id="btn-close-game" class="game-back-btn" type="button">
+        <span>←</span>
+        <span>HUB</span>
+      </button>
+      <div class="game-topbar-title">
+        <span id="active-game-title" class="gt-name">Orbit Breaker</span>
+        <span id="active-game-earn" class="gt-earn">+0 ◆ · 00:00</span>
+      </div>
+      <div class="game-topbar-actions">
+        <button id="btn-ingame-ad" class="game-mini-btn ad-boost" type="button" title="Watch Ad for +500 Coins">+500</button>
+        <a id="btn-external-game" class="game-mini-btn" href="#" target="_blank" rel="noopener" title="Open Full Tab">↗</a>
+      </div>
+    </div>
+
+    <div class="game-frame-wrap">
+      <div id="game-loader" class="game-loader">
+        <div class="spinner"></div>
+        <div id="game-loader-text" class="loader-text">Launching Neon Core...</div>
+      </div>
+      <iframe
+        id="game-iframe"
+        class="game-iframe"
+        title="ZW Neon Arcade Game"
+        allow="autoplay; fullscreen; gamepad; clipboard-write"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+
+  <!-- ==================== ADSGRAM TEST-MODE PREVIEW MODAL ==================== -->
+  <div id="ad-sim-modal" class="ad-modal hidden" role="dialog" aria-modal="true" aria-label="Rewarded Ad Preview">
+    <div class="ad-modal-card">
+      <div class="ad-modal-badge">ADSGRAM SANDBOX PREVIEW</div>
+      <div class="ad-ring-wrap">
+        <div id="ad-countdown-num" class="ad-countdown-num">3</div>
+      </div>
+      <h3 id="ad-sim-title" class="ad-sim-title">Sponsor Spotlight</h3>
+      <p class="ad-sim-desc">
+        Live Adsgram TON USDT ads run automatically once your <code>blockId</code> is set in <code>config.js</code> or <code>?blockId=</code>.
+      </p>
+      <div class="ad-progress-track">
+        <div id="ad-progress-fill" class="ad-progress-fill"></div>
+      </div>
+      <button id="btn-ad-sim-claim" class="btn-primary btn-full" type="button" disabled>
+        Wait 3s to Claim Reward...
+      </button>
+    </div>
+  </div>
+
+  <!-- Global Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
